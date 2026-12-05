@@ -31,6 +31,8 @@ canvas{display:block}
 #ui .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 #jump{position:fixed;right:calc(env(safe-area-inset-right) + 18px);bottom:18px;width:clamp(86px,24vh,120px);height:clamp(86px,24vh,120px);border-radius:50%;border:4px solid #fff;background:radial-gradient(circle at 35% 30%,#ff8cc8,#ff3fa4 60%,#b0106a);color:#fff;font:400 clamp(16px,4vh,22px) Bungee,Impact,sans-serif;display:none;z-index:2;touch-action:none;box-shadow:0 6px 0 #6a0a40,0 0 24px rgba(255,63,164,.6)}
 #jump.on{display:block}#jump.down{translate:0 4px;box-shadow:0 2px 0 #6a0a40}
+#duck{position:fixed;left:calc(env(safe-area-inset-left) + 18px);bottom:18px;width:clamp(80px,22vh,110px);height:clamp(80px,22vh,110px);border-radius:50%;border:4px solid #fff;background:radial-gradient(circle at 35% 30%,#8ce0ff,#3fa4ff 60%,#1060b0);color:#fff;font:400 clamp(15px,3.6vh,20px) Bungee,Impact,sans-serif;display:none;z-index:2;touch-action:none;box-shadow:0 6px 0 #0a3a6a,0 0 24px rgba(63,164,255,.6)}
+#duck.on{display:block}#duck.down{translate:0 4px;box-shadow:0 2px 0 #0a3a6a}
 #rot{position:fixed;inset:0;z-index:9;background:var(--ink);display:none;align-items:center;justify-content:center;text-align:center;padding:24px}
 #rot.on{display:flex}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -40,6 +42,7 @@ canvas{display:block}
 <div id="wrap"><canvas id="c" aria-label="Jumpy Jumpy game"></canvas></div>
 <div id="ui"><div class="card" id="card"></div></div>
 <button id="jump" aria-label="Jump (hold for a higher jump)">Jump</button>
+<button id="duck" aria-label="Duck (hold)">Duck</button>
 <div id="rot"><div class="card" style="display:grid;gap:14px;justify-items:center"><h2 style="margin:0;font:400 36px Bungee,Impact">Turn your phone sideways</h2><p style="margin:0">Jumpy Jumpy is a widescreen show!</p><button class="btn alt" id="rotOk">Play anyway</button></div></div>
 <script>
 {
@@ -68,36 +71,37 @@ const SFX={jump:()=>osc(260,620,.18,'triangle',.3),big:()=>osc(300,900,.28,'tria
  goo:()=>{osc(120,60,.4,'sawtooth',.18);noise(.4,400,100,.3,'lowpass')},
  squelch:()=>{osc(rnd(180,320),60,.09,'sine',.22);noise(.12,900,150,.28,'lowpass')},
  boing:()=>{osc(220,760,.2,'sine',.32);osc(440,1300,.1,'square',.06)},chomp:()=>{noise(.07,2400,900,.35);osc(520,300,.07,'square',.1,.05)},
- hop:()=>osc(180,420,.15,'triangle',.12),bounce:()=>osc(160,240,.12,'sine',.18),boom:()=>{noise(.5,1400,80,.55,'lowpass');osc(120,40,.4,'sawtooth',.22)}};
+ hop:()=>osc(180,420,.15,'triangle',.12),dive:()=>osc(700,160,.18,'triangle',.18),whoosh:()=>noise(.25,600,2400,.2),gore:()=>{noise(.35,1200,90,.5,'lowpass');osc(90,40,.3,'sawtooth',.18);osc(rnd(300,500),80,.12,'sine',.2,.05)},bounce:()=>osc(160,240,.12,'sine',.18),boom:()=>{noise(.5,1400,80,.55,'lowpass');osc(120,40,.4,'sawtooth',.22)}};
 const SONG=[0,4,7,4,5,9,12,9,7,11,14,11,5,9,12,9];let seqT=0,step=0;
 function music(){if(!AC||!musicOn||state!=='run')return;const sp=60/(146+lvl*5)/2,tr=[0,2,-3,5,-1,7][lvl]||0;if(seqT<AC.currentTime)seqT=AC.currentTime+.05;
  while(seqT<AC.currentTime+.2){try{const bar=(step>>3)%4,root=[60,65,67,65][bar]+tr,n=SONG[step%16];
   const o=(f,d,type,v)=>{const t=seqT,x=AC.createOscillator(),g=AC.createGain();x.type=type;x.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);x.connect(g).connect(mus);x.start(t);x.stop(t+d+.02)};
   o(440*Math.pow(2,(root-12-69)/12),sp*.9,'triangle',.5);if(step%2===0)o(440*Math.pow(2,(root+n-69)/12),sp*.8,'square',.16);
   if(step%4===0)o(130,.1,'sine',.9);if(step%4===2)noise(.06,7000,4000,.25,'highpass',seqT,mus)}catch(e){}seqT+=sp;step++}}
-function say(t,p=1,r=1.05){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const v=speechSynthesis.getVoices().find(v=>/en-GB/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;u.pitch=p;u.rate=r;speechSynthesis.speak(u)}catch(e){}}
+let voiceOn=true;try{voiceOn=localStorage.getItem('jj_voice')!=='0'}catch(e){}
+function say(t,p=1,r=1.05){if(!voiceOn)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const v=speechSynthesis.getVoices().find(v=>/en-GB/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;u.pitch=p;u.rate=r;speechSynthesis.speak(u)}catch(e){}}
 
 // ---------- the tour: six locations ----------
 // Each stop ends when you've grabbed enough hot dogs: every hot dog pulls the finish flag closer.
 const LEVELS=[
  {key:'city',stop:'Stop 1',name:'City Streets',goal:20,speed:330,hat:'cap',chase:[.5],blurb:'pigeons, rats, hopping bins and a runaway taxi',
   line:"Jumpy Jumpy is on tour! First stop, the big city! Grab twenty hot dogs to bring the flag to you!",
-  mix:{small:3,medium:2,double:1,pigeon:2,pigeonHi:1.2,rat:2,bin:2,taxi:1}},
+  mix:{duck:1.6,small:3,medium:2,double:1,pigeon:2,pigeonHi:1.2,rat:2,bin:2,taxi:1}},
  {key:'woods',stop:'Stop 2',name:'Wild Woods',goal:24,speed:342,hat:'leaf',chase:[.5],blurb:'jumping frogs, spiky hedgehogs, bees and a grizzly bear',
   line:"Into the wild woods! Watch out for jumping frogs and a very grumpy bear!",
-  mix:{small:2,medium:1.5,hopper:1,frog:3,hedgehog:2,bees:2,bear:1,acorn:2}},
+  mix:{duck:1.6,small:2,medium:1.5,hopper:1,frog:3,hedgehog:2,bees:2,bear:1,acorn:2}},
  {key:'beach',stop:'Stop 3',name:'Sunny Beach',goal:28,speed:352,hat:'shades',chase:[.5],blurb:'snappy crabs, dive-bombing seagulls and flying fish',
   line:"Surf's up at the beach! Crabs, seagulls, and fish that fly!",
-  mix:{small:2,medium:1,double:1,hopper:1,crab:3,gull:2,ball:2,fish:2,castle:1}},
+  mix:{duck:1.6,small:2,medium:1,double:1,hopper:1,crab:3,gull:2,ball:2,fish:2,castle:1}},
  {key:'museum',stop:'Stop 4',name:'Spooky Museum',goal:30,speed:362,hat:'tophat',chase:[.45],blurb:'mummies, ghosts, lasers and a dinosaur skeleton',
   line:"The museum, after dark! Mummies, ghosts, lasers and a dinosaur!",
-  mix:{small:2,medium:1,double:1,hopper:1,mummy:3,trex:1,ghost:2,laser:2,laserHi:1.2,bob:.6}},
+  mix:{duck:1.6,small:2,medium:1,double:1,hopper:1,mummy:3,trex:1,ghost:2,laser:2,laserHi:1.2,bob:.6}},
  {key:'mall',stop:'Stop 5',name:'Mega Mall',goal:30,speed:372,hat:'party',chase:[.35,.75],blurb:'runaway trolleys, creepy mannequins and a mall cop',
   line:"The mega mall! Runaway trolleys and mannequins that move!",
-  mix:{small:2,medium:1,double:2,hopper:1,trolley:3,mannequin:2,cop:2,toyball:2,sign:1,bob:.6}},
+  mix:{duck:1.6,small:2,medium:1,double:2,hopper:1,trolley:3,mannequin:2,cop:2,toyball:2,sign:1,bob:.6}},
  {key:'army',stop:'Final Stop',name:'Army Base',goal:32,speed:385,hat:'helmet',chase:[.3,.7],blurb:'tanks, alien paratroopers, barbed wire and BOB',
   line:"The final stop! The army base! Tanks, parachutes, and Bob! One million pounds is waiting!",
-  mix:{small:2,medium:2,double:2,hopper:1,tank:1.5,para:3,wire:2,bob:1}}];
+  mix:{duck:1.6,small:2,medium:2,double:2,hopper:1,tank:1.5,para:3,wire:2,bob:1}}];
 // Monsters. w/h = size, alt = height above the ground, beh = how it moves.
 // stomp: land on its head to squash it. spiky: never stomp it.
 const ET={
@@ -134,6 +138,7 @@ const ET={
  shell:{w:34,h:16,val:100,spiky:1,alt:[14,14],beh:'walk',vx:[210,210]},
  para:{w:44,h:50,val:300,stomp:1,beh:'drop',intro:'Alien paratroopers! Watch the sky!'},
  wire:{w:84,h:34,val:200,spiky:1,intro:'Barbed wire! Too spiky to stomp!'},
+ duck:{w:76,h:GROUND-78,val:250,alt:[78,78],low:1},
  bob:{w:112,h:150,val:1000}};
 const ALIENS={small:1,medium:1,double:1,hopper:1};
 const JACKPOT=1000000;
@@ -143,8 +148,8 @@ let state='title',lvl=0,hero,dog,obs=[],items=[],fx=[],pops=[],dist=0,speed=330,
 function resetHero(){hero={y:GROUND,py:GROUND,vy:0,ground:true,run:0,inv:0,hit:0,holding:false,squash:0};dog={y:GROUND,vy:0,ground:true,run:0,lag:[],bark:0}}
 resetHero();
 const L=()=>LEVELS[lvl],any=a=>a[Math.random()*a.length|0];
-function startLevel(r){lvl=r;state='run';obs=[];items=[];fx=[];pops=[];dist=0;lvlT=0;got=0;heartT=rnd(30,40);speed=L().speed;hearts=3;roundCash=0;nextSpawn=700;finishX=null;chase=null;chaseIdx=0;combo=0;seen={};said={};camX=0;
- resetHero();hideUI();$('#jump').classList.add('on');host(L().line);say(L().line,1.05,1.08);SFX.cheer(.3);banner=L();bannerT=0;seqT=0;step=0;
+function startLevel(r){lvl=r;state='run';obs=[];items=[];fx=[];splats=[];screenSplats=[];ducking=false;pops=[];dist=0;lvlT=0;got=0;heartT=rnd(30,40);speed=L().speed;hearts=3;roundCash=0;nextSpawn=700;finishX=null;chase=null;chaseIdx=0;combo=0;seen={};said={};camX=0;
+ resetHero();hideUI();$('#jump').classList.add('on');$('#duck').classList.add('on');host(L().line);say(`${L().name}! Grab ${L().goal} hot dogs!`,1.05,1.1);SFX.cheer(.3);banner=L();bannerT=0;seqT=0;step=0;
  row(600,GROUND-58,4)}
 let banner=null,bannerT=0;
 function host(t){ticker=t;tickerT=4}
@@ -155,8 +160,11 @@ const HOST_BOB=['Here comes BOB!','Bob wants a cuddle! Hold to jump HIGH!','It i
 // ---------- input ----------
 function press(){audio();if(state!=='run')return;hold=true;if(hero.ground){hero.vy=-760;hero.ground=false;holdT=0;hero.holding=true;SFX.jump();hero.squash=-.25;for(let i=0;i<6;i++)fx.push({x:PX+rnd(-14,14),y:GROUND,vx:rnd(-80,80),vy:rnd(-90,-20),life:.35,col:'rgba(255,255,255,.6)',r:4})}}
 function release(){hold=false;hero.holding=false}
-addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();if(!e.repeat)press()}if(e.code==='KeyP'||e.code==='Escape')togglePause()});
-addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')release()});
+let ducking=false;function duckOn(){audio();ducking=true;if(state==='run'&&!hero.ground&&hero.vy<900){hero.vy=Math.max(hero.vy,900);hero.holding=false;SFX.dive()}}function duckOff(){ducking=false}
+addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();if(!e.repeat)press()}if(e.code==='ArrowDown'||e.code==='KeyS'){e.preventDefault();if(!e.repeat)duckOn()}if(e.code==='KeyP'||e.code==='Escape')togglePause()});
+addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')release();if(e.code==='ArrowDown'||e.code==='KeyS')duckOff()});
+const db=$('#duck');db.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();db.classList.add('down');try{db.setPointerCapture(e.pointerId)}catch(_){}duckOn()});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>db.addEventListener(ev,()=>{db.classList.remove('down');duckOff()}));
 const jb=$('#jump');jb.addEventListener('pointerdown',e=>{e.preventDefault();jb.classList.add('down');try{jb.setPointerCapture(e.pointerId)}catch(_){}press()});
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>jb.addEventListener(ev,()=>{jb.classList.remove('down');release()}));
 cv.addEventListener('pointerdown',e=>{e.preventDefault();press()});addEventListener('pointerup',()=>{if(!jb.classList.contains('down'))release()});
@@ -182,13 +190,15 @@ function spawnNext(){let kind=pickW(chase&&!chase.end?{small:3,medium:2,hopper:1
  if(e.vx){const lastX=obs.reduce((m,o)=>Math.max(m,o.x+o.w/2),-1e9);const need=230+e.w/2+e.vx[1]*(W-PX)/(speed+e.vx[1]);if(x-lastX<need){nextSpawn=40;return}}
  let o;if(kind==='double'){o=mk('small',x);o.val=0;const b=mk('small',x+58);b.val=500;b.t=o.t+1.3;b.pair=2}else o=mk(kind,x);
  if(kind==='bob'){host(any(HOST_BOB));SFX.goo()}
- else if(e.intro&&!seen[kind]){seen[kind]=1;host(e.intro);say(e.intro,1.05,1.12)}
+ else if(kind==='duck'&&!seen.duck){seen.duck=1;host(touch?'Low one! Hold DUCK to get under it!':'Low one! Hold DOWN to duck under it!')}
+ else if(e.intro&&!seen[kind]){seen[kind]=1;host(e.intro)}
  const big=o.w>=110||o.h>=100||kind==='bob';
  let gap=rnd(290,450)+speed*.42+(big?170:0)+(kind==='double'?120:0)+(e.hi?60:0);
  // hot dogs
  const r=Math.random(),still=!e.vx&&!['pace','drop','bounce','leap','hop','swoop','sine','lurch','shoot'].includes(e.beh);
  if(chase&&!chase.end){if(r<.55)row(x+gap*.5,GROUND-58,3);else if(r<.8)arc(x,o.h,2)}
  else if(e.hi){if(r<.6)row(x,GROUND-58,3)}
+ else if(e.low){if(r<.7)row(x,GROUND-40,3)}
  else if(still&&r<.32)arc(x+(kind==='double'?29:0),o.h+o.alt,1+(Math.random()*3|0));
  else if(r<.26){const k=Math.random();if(k<.5)row(x+gap*.5,GROUND-58,3+(Math.random()*2|0));else if(k<.85)row(x+gap*.5,GROUND-205,3);else items.push({x:x+gap*.5,y:GROUND-268,t:0,type:'gold'})}
  nextSpawn=gap}
@@ -215,47 +225,56 @@ function box(o){if(o.kind==='bob')return{x:o.x-o.w/2+8,y:GROUND-o.h+10,w:o.w-16,
 const laserOn=o=>((o.t*.75)%1)<.66;
 function over(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
 const GOO={small:'#6bd94a',medium:'#6bd94a',hopper:'#6bd94a',para:'#6bd94a',bob:'#141018',pigeon:'#b9c0cf',pigeonHi:'#b9c0cf',rat:'#8d7f78',bin:'#9aa3b0',taxi:'#ffd23f',frog:'#6fbf3a',bear:'#7a4a2a',acorn:'#a8743a',crab:'#ff6a4a',gull:'#fff',ball:'#ff3fa4',fish:'#ff9a3a',castle:'#f2d49b',mummy:'#e8dcc0',trex:'#f0e6cc',trolley:'#c0c8d8',mannequin:'#f0e2d0',cop:'#3a5aa8',toyball:'#ff4a4a',sign:'#ffd23f',tank:'#6b7a3a'};
+const ANIMAL={pigeon:1,pigeonHi:1,rat:1,frog:1,bear:1,crab:1,gull:1,fish:1,mummy:1,cop:1,mannequin:0};
+let splats=[],screenSplats=[];
+function gore(x,y,col,big=1,kind){const red=ANIMAL[kind]?1:0;SFX.gore();
+ for(let i=0;i<14*big;i++)fx.push({x:x+rnd(-10,10),y:y+rnd(-10,10),vx:rnd(-300,300),vy:rnd(-480,-80),life:rnd(1.6,2.6),col:red&&i%2?'#c8203a':col,r:rnd(4,9),chunk:1,rot:rnd(0,6),vr:rnd(-12,12),bounce:1,ground:1});
+ for(let i=0;i<20*big;i++)fx.push({x,y,vx:rnd(-340,340),vy:rnd(-520,-60),life:rnd(.5,1),col:red&&i%3?'#e0283f':col,r:rnd(2,4.5),bounce:1,ground:1});
+ for(let i=0;i<2;i++)fx.push({x,y:y-6,vx:rnd(-220,220),vy:rnd(-520,-300),life:2.6,col:'#fff',r:6,eye:1,rot:rnd(0,6),vr:rnd(-10,10),bounce:1,ground:1});
+ splats.push({x,col:red?'#c8203a':col,w:rnd(46,70)*big,life:7,seed:Math.random()*99})}
 function hurt(o){o.hit=true;if(god){hits++;(window.__hk=window.__hk||{})[o.kind]=(window.__hk[o.kind]||0)+1;return}hearts--;hero.inv=1.3;hero.hit=.5;hero.vy=Math.min(hero.vy,-300);hero.ground=false;shake=12;flash=1;flashCol=o.kind==='bob'?'120,60,200':'255,80,80';combo=0;SFX.splat();SFX.aww();host(any(HOST_HIT));if(chase&&!chase.end)chase.gap-=70;
- for(let i=0;i<22;i++)fx.push({x:PX,y:hero.y-50,vx:rnd(-260,260),vy:rnd(-380,-60),life:rnd(.4,.8),col:GOO[o.kind]||'#6bd94a',r:rnd(4,9)});
+ for(let i=0;i<26;i++)fx.push({x:PX,y:hero.y-50,vx:rnd(-260,260),vy:rnd(-380,-60),life:rnd(.6,1.1),col:i%3?GOO[o.kind]||'#6bd94a':'#e0283f',r:rnd(3,8),bounce:1,ground:1});
+ for(let i=0;i<7;i++)screenSplats.push({x:rnd(40,W-40),y:rnd(40,H-60),r:rnd(30,70),col:ANIMAL[o.kind]&&i%2?'#c8203a':GOO[o.kind]||'#6bd94a',life:1.4,seed:Math.random()*99});
  if(hearts<=0)gameOver()}
 function stomp(o){o.dead=.001;o.passed=true;combo++;const v=o.val*combo;roundCash+=v;hero.vy=hold?-900:-640;hero.ground=false;holdT=0;hero.holding=hold;hero.squash=-.3;
  SFX.boing();if(combo>1)SFX.ding();pops.push({x:o.x,y:GROUND-o.alt-o.h-24,text:(combo>1?'STOMP x'+combo+'! ':'STOMP! ')+'+'+money(v),life:1.1,col:'#7dff5a'});crowd=.8;
- for(let i=0;i<14;i++)fx.push({x:o.x,y:GROUND-o.alt-o.h*.5,vx:rnd(-220,220),vy:rnd(-280,-40),life:rnd(.3,.6),col:GOO[o.kind]||'#6bd94a',r:rnd(3,6)});
+ gore(o.x,GROUND-o.alt-o.h*.5,GOO[o.kind]||'#6bd94a',o.w>100?1.6:1,o.kind);
  fx.push({x:o.x,y:GROUND-o.alt-o.h*.7,vx:0,vy:0,g:0,life:.25,ring:46,col:'#fff',r:10});
- if(Math.random()<.5){dog.bark=.6;SFX.woof()}if(combo===3)host('Triple stomp! Amazing!');else if(Math.random()<.3)host(any(['Squashed!','Splat! Right on the head!','Boing!']))}
-function reward(v){roundCash+=v;pops.push({x:PX,y:hero.y-120,text:'+'+money(v),life:1,col:'#ffd23f'});SFX.cash();crowd=.6;if(v>=400||Math.random()<.3){host(any(HOST_GOOD));SFX.cheer(.18)}if(Math.random()<.25){dog.bark=.6;SFX.woof()}}
+ if(Math.random()<.5){dog.bark=.6;SFX.woof()}if(combo===3)host('Triple stomp! Amazing!');else if(Math.random()<.12)host(any(['Squashed!','Splat! Right on the head!','Boing!']))}
+function reward(v){roundCash+=v;pops.push({x:PX,y:hero.y-120,text:'+'+money(v),life:1,col:'#ffd23f'});SFX.cash();crowd=.6;if(v>=400||Math.random()<.12){host(any(HOST_GOOD));SFX.cheer(.18)}if(Math.random()<.25){dog.bark=.6;SFX.woof()}}
 function collect(it){if(it.type==='heart'){hearts=Math.min(3,hearts+1);SFX.ding();pops.push({x:it.x,y:it.y-20,text:'+1 HEART',life:1,col:'#ff6b8a'});host('Extra heart! Lovely!');return}
  const n=it.type==='gold'?3:1;got+=n;roundCash+=20*n;SFX.chomp();if(n>1){SFX.ding();host('A GOLDEN hot dog! Worth three!')}
  pops.push({x:it.x,y:it.y-26,text:n>1?'GOLDEN +3':'+1',life:.8,col:n>1?'#ffd23f':'#ffb36b'});for(let i=0;i<8;i++)fx.push({x:it.x,y:it.y,vx:rnd(-130,130),vy:rnd(-200,-40),life:.5,col:i%2?'#f4bc66':'#e8644a',r:3});
  if(chase&&!chase.end)chase.gap+=55;
- const left=L().goal-got;if(left===5&&!said.five){said.five=1;host('Five more hot dogs!');say('Five more hot dogs!',1.1,1.1)}
- if(left<=0&&finishX===null){finishX=W+260;const l=any(['That is enough hot dogs! Run for the flag!','Hot dog heaven! Here comes the finish!']);host(l);say(l,1.05,1.1);SFX.cheer(.3);if(chase&&!chase.end)chase.end=1}}
+ const left=L().goal-got;if(left===5&&!said.five){said.five=1;host('Five more hot dogs!')}
+ if(left<=0&&finishX===null){finishX=W+260;const l=any(['That is enough hot dogs! Run for the flag!','Hot dog heaven! Here comes the finish!']);host(l);SFX.cheer(.3);if(chase&&!chase.end)chase.end=1}}
 // ---------- Bob chases you ----------
-function startChase(){chase={gap:300,t:0,end:0,o:{kind:'bob',x:-220,t:0,w:112,h:150,grab:0,bub:[]}};const l='Uh oh! BOB is chasing you! Grab hot dogs to get away!';host(l);say(l,1.1,1.12);SFX.goo();nextSpawn=Math.max(nextSpawn,240)}
+function startChase(){chase={gap:300,t:0,end:0,o:{kind:'bob',x:-220,t:0,w:112,h:150,grab:0,bub:[]}};const l='Uh oh! BOB is chasing you! Grab hot dogs to get away!';host(l);say('Run! Bob is coming!',1.1,1.15);SFX.goo();nextSpawn=Math.max(nextSpawn,240)}
 function updChase(dt){if(!chase)return;const c=chase,o=c.o;c.t+=dt;o.t+=dt*1.6;bobBubbles(o,dt);
  if(c.end){o.x-=280*dt;o.grab=0;if(o.x<-220)chase=null;return}
  c.gap-=(17+lvl*2.5)*dt;o.x=lerp(o.x,PX-c.gap,Math.min(1,dt*5));o.grab=c.gap<210?1:0;
  if(c.gap<=150){if(hero.inv<=0)hurt({kind:'bob'});c.gap=290;if(state!=='run')return}
- if(c.gap>=400){c.end=1;const b=500*(lvl+1);roundCash+=b;pops.push({x:PX,y:hero.y-140,text:'ESCAPED! +'+money(b),life:1.4,col:'#ffd23f'});const l='You got away from Bob!';host(l);say(l,1.1,1.1);SFX.fanfare();crowd=1}
+ if(c.gap>=400){c.end=1;const b=500*(lvl+1);roundCash+=b;pops.push({x:PX,y:hero.y-140,text:'ESCAPED! +'+money(b),life:1.4,col:'#ffd23f'});host('You got away from Bob!');SFX.fanfare();crowd=1}
  else if(c.t>24){c.end=1;host('Bob ran out of puff!')}}
 
 function update(dt){T+=dt;tickerT-=dt;bannerT+=dt;shake=Math.max(0,shake-dt*30);flash=Math.max(0,flash-dt*3);crowd=Math.max(0,crowd-dt);
- for(const f of fx){f.life-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=(f.g??600)*dt;if(f.rot!==undefined)f.rot+=f.vr*dt}fx=fx.filter(f=>f.life>0);
+ for(const f of fx){f.life-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=(f.g??600)*dt;if(f.rot!==undefined&&!f.rest)f.rot+=f.vr*dt;if(f.bounce&&f.y>GROUND+3&&f.vy>0){f.y=GROUND+3;f.vy*=-.35;f.vx*=.55;if(f.vy>-50){f.vy=0;f.g=0;f.vx=0;f.rest=1}}}
+ for(const p of splats)p.life-=dt;splats=splats.filter(p=>p.life>0);for(const p of screenSplats){p.life-=dt;p.y+=dt*30}screenSplats=screenSplats.filter(p=>p.life>0);fx=fx.filter(f=>f.life>0);
  for(const p of pops){p.life-=dt;p.y-=40*dt}pops=pops.filter(p=>p.life>0);
  if(state==='win'){winT+=dt;if(Math.random()<.5)confetti(rnd(0,W),-10,1);dog.run+=dt*8;hero.run+=dt*3;return}
  if(state!=='run'||paused)return;
- lvlT+=dt;const prog=got/L().goal;speed=L().speed+Math.min(prog,1)*70;const dx=speed*dt;dist+=dx;camX+=dx;
+ lvlT+=dt;const prog=got/L().goal;speed=L().speed+Math.min(prog,1)*70;const dx=speed*dt;dist+=dx;camX+=dx;for(const f of fx)if(f.ground)f.x-=dx;for(const p of splats)p.x-=dx;
  const ch=L().chase;if(!chase&&finishX===null&&chaseIdx<ch.length&&prog>=ch[chaseIdx]){chaseIdx++;startChase()}
  heartT-=dt;if(heartT<=0&&finishX===null){heartT=rnd(30,45);if(hearts<3)items.push({x:W+80,y:GROUND-rnd(160,200),t:0,type:'heart'})}
  // hero physics with hold-to-jump-higher
  hero.py=hero.y;
  if(!hero.ground){holdT+=dt;const g=(hero.holding&&holdT<.34&&hero.vy<0)?950:2700;hero.vy+=g*dt;hero.y+=hero.vy*dt;if(hero.y>=GROUND){hero.y=GROUND;hero.vy=0;hero.ground=true;hero.squash=.3;combo=0;SFX.land()}}
- hero.squash*=Math.pow(.001,dt);spring(hero,'bo',clamp(-hero.vy*.012,-9,10),dt);spring(hero,'hb',clamp(-hero.vy*.02,-8,10),dt,90,.03);hero.run+=dt*speed/40;hero.inv-=dt;hero.hit-=dt;
+ hero.duck=ducking&&hero.ground;hero.dk=(hero.dk||0)+((hero.duck?1:0)-(hero.dk||0))*Math.min(1,dt*20);hero.squash*=Math.pow(.001,dt);spring(hero,'bo',clamp(-hero.vy*.012,-9,10),dt);spring(hero,'hb',clamp(-hero.vy*.02,-8,10),dt,90,.03);hero.run+=dt*speed/40;hero.inv-=dt;hero.hit-=dt;
  dog.lag.push(hero.y);if(dog.lag.length>9)dog.lag.shift();dog.y=dog.lag[0];dog.run+=dt*speed/34;dog.bark-=dt;
  nextSpawn-=dx;if(finishX===null&&nextSpawn<=0)spawnNext();
  if(finishX!==null){finishX-=dx;if(finishX<PX){endLevel();return}}
  updChase(dt);if(state!=='run')return;
- const hb={x:PX-17,y:hero.y-92,w:34,h:88};
+ const hb=hero.duck?{x:PX-22,y:hero.y-64,w:44,h:60}:{x:PX-17,y:hero.y-92,w:34,h:88};
  for(const o of obs){o.x-=dx;o.t+=dt;if(o.dead){o.dead+=dt;continue}behave(o,dt);
   if(o.kind==='bob'){bobBubbles(o,dt);const d=o.x-PX;o.gt-=dt;if(d<260&&d>-40&&o.grab===0){o.grab=1;o.gt=.28}else if(o.grab===1&&o.gt<=0){o.grab=2;o.gt=.55;SFX.goo()}else if(o.grab===2&&o.gt<=0){o.grab=3}}
   if(!o.hit&&(hero.inv<=0||god)&&!(o.beh==='leap'&&o.alt<6)){const ob=box(o);
@@ -268,24 +287,25 @@ function update(dt){T+=dt;tickerT-=dt;bannerT+=dt;shake=Math.max(0,shake-dt*30);
  items=items.filter(i=>i.x>-60&&!i.got)}
 function confetti(x,y,n){const cols=['#ff3fa4','#ffd23f','#7dff5a','#5ad1ff','#ffffff'];for(let i=0;i<n;i++)fx.push({x,y,vx:rnd(-120,120),vy:rnd(-60,120),g:160,life:rnd(2,4),col:cols[Math.random()*5|0],r:rnd(3,6),rect:1,rot:rnd(0,6),vr:rnd(-8,8)})}
 function saveUnlock(){try{localStorage.setItem('jj_unlocked',unlocked)}catch(e){}}
-function endLevel(){const bonus=1000*(lvl+1);bank+=roundCash+bonus;$('#jump').classList.remove('on');SFX.fanfare();SFX.cheer(.35);for(let i=0;i<60;i++)confetti(rnd(0,W),rnd(-40,0),1);
+function endLevel(){const bonus=1000*(lvl+1);bank+=roundCash+bonus;$('#jump').classList.remove('on');$('#duck').classList.remove('on');SFX.fanfare();SFX.cheer(.35);for(let i=0;i<60;i++)confetti(rnd(0,W),rnd(-40,0),1);
  if(lvl+2>unlocked&&lvl+1<LEVELS.length){unlocked=lvl+2;saveUnlock()}
- if(lvl===LEVELS.length-1){win();return}state='between';const nx=LEVELS[lvl+1];say(`${L().name} done! Next stop, ${nx.name}!`,1.05);
+ if(lvl===LEVELS.length-1){win();return}state='between';const nx=LEVELS[lvl+1];
  showCard(`<h2>${L().name} cleared!</h2><p>Monsters and hot dogs: <b>${money(roundCash)}</b> + stop bonus <b>${money(bonus)}</b> · done in ${Math.round(lvlT)} seconds</p><p style="font-size:1.3em;color:#ffd23f">Bank: ${money(bank)}</p><p>Next stop: <b>${nx.name}</b>, with ${nx.blurb}.</p><div class="row"><button class="btn" id="bNext">Let's go!</button></div>`);
  $('#bNext').onclick=()=>startLevel(lvl+1)}
-function gameOver(){state='over';$('#jump').classList.remove('on');SFX.aww();say('Oh no! Out of hearts!',.95);bank+=roundCash*.5;roundCash=0;
+function gameOver(){state='over';$('#jump').classList.remove('on');$('#duck').classList.remove('on');SFX.aww();say('Oh no!',.95);bank+=roundCash*.5;roundCash=0;
  showCard(`<h2>Out of hearts!</h2><p>The monsters got you at <b>${L().name}</b>, with ${got} of ${L().goal} hot dogs. You keep half of the money from this stop.</p><p style="font-size:1.3em;color:#ffd23f">Bank: ${money(bank)}</p><div class="row"><button class="btn" id="bRetry">Try ${L().name} again</button><button class="btn alt" id="bTitle">New show</button></div>`);
  $('#bRetry').onclick=()=>startLevel(lvl);$('#bTitle').onclick=title}
 function win(){state='win';winT=0;bank+=JACKPOT;if(bank>best){best=bank;try{localStorage.setItem('jj_best',best)}catch(e){}}
- say("We have a winner! One million pounds! Enough for a brand new home, for you and your fluffy dog!",1.05,1.02);SFX.fanfare();setTimeout(()=>SFX.cheer(.4),400);setTimeout(()=>SFX.woof(),1200);
+ say("We have a winner! One million pounds!",1.05,1.05);SFX.fanfare();setTimeout(()=>SFX.cheer(.4),400);setTimeout(()=>SFX.woof(),1200);
  setTimeout(()=>{showCard(`<h1>WINNER!</h1><p style="font-size:1.5em;color:#ffd23f">${money(bank)}</p><p>Six stops, hundreds of monsters, a mountain of hot dogs. The jackpot is his! A cosy new home for him and his big fluffy dog.</p><div class="row"><button class="btn" id="bAgain">Play again</button></div><p style="opacity:.7;font-size:14px">Game idea and characters by Greyson.</p>`);$('#bAgain').onclick=title},2600)}
 function showCard(html){$('#card').innerHTML=html;$('#ui').classList.add('on')}
 function hideUI(){$('#ui').classList.remove('on')}
-function title(){state='title';bank=0;lvl=0;obs=[];items=[];chase=null;finishX=null;resetHero();$('#jump').classList.remove('on');
+function title(){state='title';bank=0;lvl=0;obs=[];items=[];chase=null;finishX=null;resetHero();$('#jump').classList.remove('on');$('#duck').classList.remove('on');
  const stops=unlocked>1?`<p style="opacity:.85">Or jump straight to a stop you've reached:</p><div class="row">${LEVELS.slice(0,unlocked).map((l,i)=>`<button class="btn alt sm" data-l="${i}">${i+1}. ${l.name}</button>`).join('')}</div>`:'';
- showCard(`<h1>Jumpy<br>Jumpy</h1><p>Big beard, ripped clothes, best dog in the world. Tonight the show goes on tour: <b>six wild places</b>, loads of monsters, and <b style="color:#ffd23f">one million pounds</b>.</p><p><b>Tap</b> to hop, <b>hold</b> to jump higher. Grab <b>hot dogs</b> to bring the flag closer. Land on monsters to <b>squash</b> them (not the spiky ones!). And run from <b>Bob</b>!</p><div class="row"><button class="btn" id="bGo">Start the show</button><button class="btn alt" id="bMus">${musicOn?'Music on':'Music off'}</button></div>${stops}${best?`<p style="opacity:.75">Best winnings: ${money(best)}</p>`:''}`);
+ showCard(`<h1>Jumpy<br>Jumpy</h1><p>Big beard, ripped clothes, best dog in the world. Tonight the show goes on tour: <b>six wild places</b>, loads of monsters, and <b style="color:#ffd23f">one million pounds</b>.</p><p><b>Tap</b> to hop, <b>hold</b> to jump higher, <b>duck</b> under low stuff. Grab <b>hot dogs</b> to bring the flag closer. Land on monsters to <b>squash</b> them (not the spiky ones!). And run from <b>Bob</b>!</p><div class="row"><button class="btn" id="bGo">Start the show</button><button class="btn alt" id="bMus">${musicOn?'Music on':'Music off'}</button><button class="btn alt" id="bVoice">${voiceOn?'Voice on':'Voice off'}</button></div>${stops}${best?`<p style="opacity:.75">Best winnings: ${money(best)}</p>`:''}`);
  $('#bGo').onclick=()=>{audio();bank=0;startLevel(0)};document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{audio();bank=0;startLevel(+b.dataset.l)});
- $('#bMus').onclick=e=>{musicOn=!musicOn;try{localStorage.setItem('jj_music',musicOn?'1':'0')}catch(_){}audio();if(mus)mus.gain.value=musicOn?.14:0;e.target.textContent=musicOn?'Music on':'Music off'}}
+ $('#bMus').onclick=e=>{musicOn=!musicOn;try{localStorage.setItem('jj_music',musicOn?'1':'0')}catch(_){}audio();if(mus)mus.gain.value=musicOn?.14:0;e.target.textContent=musicOn?'Music on':'Music off'};
+ $('#bVoice').onclick=e=>{voiceOn=!voiceOn;try{localStorage.setItem('jj_voice',voiceOn?'1':'0');speechSynthesis.cancel()}catch(_){}e.target.textContent=voiceOn?'Voice on':'Voice off'}}
 // ---------- drawing helpers ----------
 function blob(c,pts){c.beginPath();const n=pts.length;for(let i=0;i<n;i++){const a=pts[i],b=pts[(i+1)%n],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;i?c.quadraticCurveTo(a[0],a[1],mx,my):c.moveTo(mx,my)}const a=pts[0],b=pts[1];c.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2);c.closePath()}
 const OUT='#1a1028';
@@ -303,7 +323,7 @@ function drawHero(c,x,y,h,scale=1){
  const run=state==='run',air=run&&!h.ground,win=state==='win',p=h.run,sq=h.squash||0,hit=h.hit>0;
  c.save();c.translate(x,y);
  c.fillStyle='rgba(0,0,0,.32)';c.beginPath();c.ellipse(0,GROUND-y+2,30*scale*(1-Math.min(.5,(GROUND-y)/300)),7,0,0,7);c.fill();
- c.scale(scale*(1+sq*.22),scale*(1-sq*.22));
+ const dk=state==='run'?(h.dk||0):0;c.rotate(dk*.45);c.scale(scale*(1+sq*.22+dk*.16),scale*(1-sq*.22-dk*.44));
  const bob=run&&!air?-Math.abs(Math.cos(p))*4.5:win?-Math.abs(Math.sin(T*6))*10:Math.sin(T*2.5)*1;
  const lean=air?.05:run?.16:win?-.05:0;
  // legs ----------------------------------------------------------
@@ -761,6 +781,17 @@ DR.wire=(c,o)=>{[-1,1].forEach(s=>R(c,s*40-4,-44,8,44,'#7a5a3a',2.5,2));
  c.strokeStyle='#8a8e96';c.lineWidth=2.5;for(let k=0;k<7;k++){c.beginPath();c.ellipse(-36+k*12,-18,10,16,.3,0,7);c.stroke()}
  c.strokeStyle=OUT;c.lineWidth=1;for(let k=0;k<7;k++){c.beginPath();c.ellipse(-36+k*12,-18,11,17,.3,0,7);c.stroke()}
  c.strokeStyle='#c8ccd4';c.lineWidth=2;for(let k=0;k<12;k++){const x=-38+k*7,y=-34+((k*13)%30);c.beginPath();c.moveTo(x-4,y-4);c.lineTo(x+4,y+4);c.moveTo(x+4,y-4);c.lineTo(x-4,y+4);c.stroke()}};
+DR.duck=(c,o)=>{const k=L().key,top=-(GROUND-78),sw=Math.sin(o.t*2.2)*.025;c.save();c.translate(0,top);c.rotate(sw);c.translate(0,-top);
+ const chain=(x)=>{c.strokeStyle='#3a3448';c.lineWidth=3;c.setLineDash([6,4]);c.beginPath();c.moveTo(x,top);c.lineTo(x,-30);c.stroke();c.setLineDash([])};
+ if(k==='city'){chain(-26);chain(26);R(c,-40,-36,80,36,'#ffd23f',3,6);c.fillStyle=OUT;c.font='400 15px Bungee,Impact';c.textAlign='center';c.fillText('DUCK!',0,-12);c.fillStyle='#e8483a';c.fillRect(-36,-33,72,5)}
+ else if(k==='woods'){c.strokeStyle='#4a2e18';c.lineWidth=26;c.lineCap='round';c.beginPath();c.moveTo(60,top);c.quadraticCurveTo(50,-90,-44,-12);c.stroke();c.strokeStyle='#7a5230';c.lineWidth=18;c.stroke();
+  [[-40,-14],[-14,-30],[10,-50],[30,-80]].forEach(([a,b],i)=>{c.fillStyle=i%2?'#3f9a48':'#56b85a';c.beginPath();c.arc(a,b+8,16,0,7);c.fill()});c.fillStyle='#e8483a';c.beginPath();c.arc(-30,-2,4,0,7);c.fill()}
+ else if(k==='beach'){c.strokeStyle='#c8a060';c.lineWidth=3;c.beginPath();c.moveTo(-34,top);c.lineTo(-30,-14);c.moveTo(34,top);c.lineTo(30,-14);c.stroke();c.fillStyle=lg(c,-40,0,40,0,[[0,'#3fa4ff'],[1,'#7dd6ff']]);c.beginPath();c.ellipse(0,-14,44,13,0,0,7);c.fill();stroke(c,3);c.fillStyle='#fff';c.font='400 12px Bungee,Impact';c.textAlign='center';c.fillText('SURF',0,-9)}
+ else if(k==='museum'){c.strokeStyle='#c8962a';c.lineWidth=3;c.beginPath();c.moveTo(0,top);c.lineTo(0,-40);c.stroke();c.fillStyle='#c8962a';c.beginPath();c.ellipse(0,-34,38,8,0,0,7);c.fill();stroke(c,2.5);
+  for(let i=0;i<7;i++){const x=-33+i*11;c.fillStyle='rgba(220,240,255,.9)';c.beginPath();c.moveTo(x,-30);c.lineTo(x+4,-12-(i%2)*6);c.lineTo(x+8,-30);c.fill();stroke(c,1)}for(let i=0;i<4;i++){c.save();c.shadowColor='#ffe08a';c.shadowBlur=12;E(c,-24+i*16,-44,4,6,'#fff3c0',1.5);c.restore()}}
+ else if(k==='mall'){chain(-34);chain(34);R(c,-44,-40,88,40,'#ff3fa4',3,4);c.fillStyle='#fff';c.font='400 18px Bungee,Impact';c.textAlign='center';c.fillText('SALE!',0,-13)}
+ else{c.strokeStyle='#3a3428';c.lineWidth=3;c.beginPath();c.moveTo(0,top);c.lineTo(0,-48);c.moveTo(0,-48);c.lineTo(-28,-40);c.moveTo(0,-48);c.lineTo(28,-40);c.stroke();R(c,-34,-40,68,40,'#9a6a3a',3,2);c.strokeStyle='#6a4a22';c.lineWidth=2.5;c.beginPath();c.moveTo(-34,-40);c.lineTo(34,0);c.moveTo(34,-40);c.lineTo(-34,0);c.stroke();c.fillStyle='#ffd23f';c.font='900 9px Nunito';c.textAlign='center';c.fillText('FRAGILE',0,-24)}
+ c.restore();c.save();c.globalAlpha=.55+.45*Math.sin(T*8);c.fillStyle='#fff';c.beginPath();c.moveTo(-9,10);c.lineTo(9,10);c.lineTo(0,22);c.fill();c.restore()};
 // ---------- hats for the aliens at each stop ----------
 function drawHat(c,k,w,h,s){c.save();
  if(k==='shades'){c.translate(0,-h*.6);c.fillStyle='#120a1e';c.beginPath();c.ellipse(-w*.34,0,w*.3,h*.13,.2,0,7);c.ellipse(w*.34,0,w*.3,h*.13,-.2,0,7);c.fill();c.strokeStyle='#ff3fa4';c.lineWidth=2;c.stroke();c.beginPath();c.moveTo(-w*.06,-2);c.lineTo(w*.06,-2);c.stroke();c.fillStyle='rgba(255,255,255,.55)';c.fillRect(-w*.5,-h*.06,w*.12,2.5);c.fillRect(w*.18,-h*.06,w*.12,2.5);c.restore();return}
@@ -927,6 +958,7 @@ function drawChaseBob(c){if(!chase)return;const o=chase.o;c.save();const hop=Mat
 function render(){const c=ctx;c.setTransform(K,0,0,K,0,0);c.save();if(shake)c.translate(rnd(-shake,shake)*.5,rnd(-shake,shake)*.5);
  if(state==='title')drawStudio(c);else drawWorld(c,L().key);
  if(finishX!==null&&state==='run')drawFinish(c,finishX);
+ for(const p of splats){c.save();c.globalAlpha=clamp(p.life/2,0,.85);c.fillStyle=p.col;c.translate(p.x,GROUND+5);c.scale(1,.28);c.beginPath();for(let i=0;i<12;i++){const a=i/12*Math.PI*2,r=p.w*(.55+hsh(i,p.seed)*.5);c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.fill();c.restore()}
  for(const it of items)drawItem(c,it);
  for(const o of obs)drawObs(c,o);
  if(state==='run'||state==='over')drawChaseBob(c);
@@ -935,10 +967,11 @@ function render(){const c=ctx;c.setTransform(K,0,0,K,0,0);c.save();if(shake)c.tr
   c.fillStyle='#7a4a2a';c.fillRect(-20,-70,40,70);c.strokeRect(-20,-70,40,70);c.fillStyle='#ffd23f';c.fillRect(-70,-95,34,30);c.fillRect(36,-95,34,30);c.strokeRect(-70,-95,34,30);c.strokeRect(36,-95,34,30);c.fillStyle='#fff';c.font='400 16px Bungee,Impact';c.textAlign='center';c.fillText('HOME',0,-130);c.restore()}
  const dx=state==='win'?PX+lerp(0,170,Math.min(1,winT/2)):PX;
  drawDog(c,dx-112,state==='run'?dog.y:GROUND,dog,1.2);drawHero(c,dx,state==='run'?hero.y:GROUND,hero,1.2);
- for(const f of fx){c.globalAlpha=clamp(f.life*2,0,1);c.fillStyle=f.col;if(f.ring){c.strokeStyle=f.col;c.lineWidth=2;c.beginPath();c.arc(f.x,f.y-f.r*.3,f.r+(1-f.life/.25)*f.ring,0,7);c.stroke()}else if(f.rect){c.save();c.translate(f.x,f.y);c.rotate(f.rot);c.fillRect(-f.r,-f.r/2,f.r*2,f.r);c.restore()}else{c.beginPath();c.arc(f.x,f.y,f.r,0,7);c.fill()}}c.globalAlpha=1;
+ for(const f of fx){c.globalAlpha=clamp(f.life*2,0,1);c.fillStyle=f.col;if(f.ring){c.strokeStyle=f.col;c.lineWidth=2;c.beginPath();c.arc(f.x,f.y-f.r*.3,f.r+(1-f.life/.25)*f.ring,0,7);c.stroke()}else if(f.eye){c.save();c.translate(f.x,f.y);c.rotate(f.rot);E(c,0,0,f.r,f.r,'#fff',2);E(c,f.r*.35,0,f.r*.45,f.r*.45,'#1a1028',0);c.strokeStyle='#e0283f';c.lineWidth=1;c.beginPath();c.moveTo(-f.r,0);c.lineTo(-f.r-5,2);c.stroke();c.restore()}else if(f.chunk){c.save();c.translate(f.x,f.y);c.rotate(f.rot);c.fillStyle=f.col;c.beginPath();c.moveTo(-f.r,-f.r*.4);c.lineTo(-f.r*.2,-f.r*.8);c.lineTo(f.r,-f.r*.3);c.lineTo(f.r*.6,f.r*.6);c.lineTo(-f.r*.7,f.r*.5);c.closePath();c.fill();stroke(c,1.5);c.restore()}else if(f.rect){c.save();c.translate(f.x,f.y);c.rotate(f.rot);c.fillRect(-f.r,-f.r/2,f.r*2,f.r);c.restore()}else{c.beginPath();c.arc(f.x,f.y,f.r,0,7);c.fill()}}c.globalAlpha=1;
  for(const p of pops){c.globalAlpha=clamp(p.life*2,0,1);txt(c,p.text,p.x,p.y,22,p.col,'center')}c.globalAlpha=1;
  c.restore();
  if(flash){c.fillStyle=`rgba(${flashCol},${flash*.22})`;c.fillRect(0,0,W,H)}
+ for(const p of screenSplats){c.save();c.globalAlpha=clamp(p.life,0,.8);c.fillStyle=p.col;c.translate(p.x,p.y);c.beginPath();for(let i=0;i<14;i++){const a=i/14*Math.PI*2,r=p.r*(i%2?.55:1)*(.8+hsh(i,p.seed)*.4);c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.fill();for(let i=0;i<3;i++){const dx=(hsh(i,p.seed+1)-.5)*p.r;c.fillRect(dx-3,0,6,p.r*.6+hsh(i,p.seed+2)*p.r*.8+(1.4-p.life)*30);c.beginPath();c.arc(dx,p.r*.6+hsh(i,p.seed+2)*p.r*.8+(1.4-p.life)*30,5,0,7);c.fill()}c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.arc(-p.r*.3,-p.r*.3,p.r*.15,0,7);c.fill();c.restore()}
  // Bob is close: the left edge glows red
  if(state==='run'&&chase&&!chase.end){const d=clamp(1-(chase.gap-150)/250,0,1),g=c.createLinearGradient(0,0,220,0);g.addColorStop(0,`rgba(255,30,60,${.15+d*.4*(.7+.3*Math.sin(T*10))})`);g.addColorStop(1,'rgba(255,30,60,0)');c.fillStyle=g;c.fillRect(0,0,220,H)}
  if(state!=='title'){
@@ -965,7 +998,7 @@ function frame(now){const dt=Math.min(.033,(now-last)/1000);last=now;try{if(!pau
 const touch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;let rotOk=false;
 function checkRot(){$('#rot').classList.toggle('on',touch&&innerHeight>innerWidth&&!rotOk)}
 $('#rotOk').onclick=()=>{rotOk=true;checkRot()};
-if(!touch)$('#jump').style.visibility='hidden';
+if(!touch){$('#jump').style.visibility='hidden';$('#duck').style.visibility='hidden'}
 window.__jj={get state(){return state},get hero(){return hero},get obs(){return obs},get items(){return items},get got(){return got},get lvl(){return lvl},get lvlT(){return lvlT},get chase(){return chase},get hits(){return hits},set god(v){god=v},
  startLevel,press,release,get bank(){return bank},get dist(){return dist},finish:()=>{got=L().goal-1;collect({type:'dog',x:0,y:0})},spawn:(k,x)=>mk(k,x||W+90),set nextSpawn(v){nextSpawn=v},chaseNow:startChase,setCam:v=>{camX=v},tick:(n,bot)=>{for(let i=0;i<n;i++){if(bot)bot();update(1/60);if(state!=='run')break}render()}};
 fit();title();requestAnimationFrame(frame);

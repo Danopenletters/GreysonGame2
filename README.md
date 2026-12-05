@@ -4,7 +4,7 @@ A game-show runner made up by Greyson.
 
 A man with a big beard and ripped clothes enters the TV game show **Jumpy Jumpy** with his big fluffy dog (who has a bit of dirt in his ear). The show goes on tour, and to win the one million pound jackpot he has to get through six places full of monsters, plus slimy green aliens and **Bob**, a wobbly black gooey monster with clawy ears and creepy hands.
 
-- **Tap** to hop, **hold** to jump higher
+- **Tap** to hop, **hold** to jump higher, **duck** (button bottom-left, or the down arrow) to get under low signs, branches and banners. Duck in mid-air to drop fast
 - Grab **hot dogs** to pull the finish flag closer. Golden hot dogs count as three
 - Land on a monster's head to **squash** it, and chain stomps for bonus money. Spiky ones (hedgehogs, bees, ghosts, barbed wire, shells) can't be squashed
 - **Bob chases you** partway through each stop. Grab hot dogs to get away from him
@@ -15,6 +15,7 @@ A man with a big beard and ripped clothes enters the TV game show **Jumpy Jumpy*
   4. **Spooky Museum**: mummies, a T-rex skeleton, ghosts, lasers
   5. **Mega Mall**: runaway trolleys, moving mannequins, a mall cop, bouncy balls
   6. **Army Base**: tanks firing shells, alien paratroopers, barbed wire, Bob
+- Squashed monsters splat (cartoon goo, flying eyeballs). The voice only speaks at key moments, and can be turned off on the title screen
 - Each stop takes about a minute. Stops you've reached can be picked from the title screen
 
 Plain HTML and JavaScript, no build step. Open `index.html` to play.
