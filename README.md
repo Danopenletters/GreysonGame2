@@ -15,7 +15,7 @@ A man with a big beard and ripped clothes enters the TV game show **Jumpy Jumpy*
   4. **Spooky Museum**: mummies, a T-rex skeleton, ghosts, lasers
   5. **Mega Mall**: runaway trolleys, moving mannequins, a mall cop, bouncy balls
   6. **Army Base**: tanks firing shells, alien paratroopers, barbed wire, Bob
-- Squashed monsters splat (cartoon goo, flying eyeballs). The voice only speaks at key moments, and can be turned off on the title screen
+- Squashed monsters splat (cartoon goo, flying eyeballs). The voice only announces the winner (it can be turned off on the title screen), and the host bar only shows tips for new monsters and Bob
 - A scoreboard keeps the top 10 scores on the device you play on
 - Recorded sound effects live in `sounds/` (`hit.mp3` plays when he gets hit)
 - Each stop takes about a minute. Stops you've reached can be picked from the title screen
