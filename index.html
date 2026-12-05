@@ -29,6 +29,14 @@ canvas{display:block}
 #ui h2{margin:0;font:400 clamp(30px,8vh,54px)/1 Bungee,Impact,sans-serif;color:var(--paper);text-shadow:3px 3px 0 var(--pink),6px 6px 0 #000}
 #ui p{margin:0;font-size:clamp(15px,3.4vh,19px);text-shadow:0 2px 4px #000}
 #ui .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+#ui input{font:900 clamp(18px,4vh,24px) Nunito,sans-serif;padding:8px 14px;border-radius:12px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);width:min(280px,70vw);text-align:center}
+#ui input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.board{border-collapse:collapse;font-size:clamp(14px,3.2vh,18px);min-width:min(460px,86vw)}
+.board td{padding:3px 10px;text-align:left;border-bottom:1px solid rgba(255,255,255,.15)}
+.board td:first-child{color:var(--gold);font-family:Bungee,Impact,sans-serif;width:2em}
+.board td:nth-child(3){color:var(--gold);text-align:right}.board td:last-child{opacity:.7;font-size:.85em}
+.board tr.me td{background:rgba(255,63,164,.35)}
+.board tr:first-child td:nth-child(2)::after{content:' 👑'}
 #jump{position:fixed;right:calc(env(safe-area-inset-right) + 18px);bottom:18px;width:clamp(86px,24vh,120px);height:clamp(86px,24vh,120px);border-radius:50%;border:4px solid #fff;background:radial-gradient(circle at 35% 30%,#ff8cc8,#ff3fa4 60%,#b0106a);color:#fff;font:400 clamp(16px,4vh,22px) Bungee,Impact,sans-serif;display:none;z-index:2;touch-action:none;box-shadow:0 6px 0 #6a0a40,0 0 24px rgba(255,63,164,.6)}
 #jump.on{display:block}#jump.down{translate:0 4px;box-shadow:0 2px 0 #6a0a40}
 #duck{position:fixed;left:calc(env(safe-area-inset-left) + 18px);bottom:18px;width:clamp(80px,22vh,110px);height:clamp(80px,22vh,110px);border-radius:50%;border:4px solid #fff;background:radial-gradient(circle at 35% 30%,#8ce0ff,#3fa4ff 60%,#1060b0);color:#fff;font:400 clamp(15px,3.6vh,20px) Bungee,Impact,sans-serif;display:none;z-index:2;touch-action:none;box-shadow:0 6px 0 #0a3a6a,0 0 24px rgba(63,164,255,.6)}
@@ -58,7 +66,10 @@ let best=0;try{best=+localStorage.getItem('jj_best')||0}catch(e){}
 
 // ---------- audio ----------
 let AC=null,sfx,mus,nb=null,musicOn=true;try{musicOn=localStorage.getItem('jj_music')!=='0'}catch(e){}
-function audio(){if(AC)return AC;try{AC=new (window.AudioContext||window.webkitAudioContext)();const m=AC.createGain();m.gain.value=.8;m.connect(AC.destination);sfx=AC.createGain();sfx.gain.value=.5;sfx.connect(m);mus=AC.createGain();mus.gain.value=musicOn?.14:0;mus.connect(m)}catch(e){AC=null}return AC}
+function audio(){if(AC)return AC;try{AC=new (window.AudioContext||window.webkitAudioContext)();const m=AC.createGain();m.gain.value=.8;m.connect(AC.destination);sfx=AC.createGain();sfx.gain.value=.5;sfx.connect(m);mus=AC.createGain();mus.gain.value=musicOn?.14:0;mus.connect(m);loadSounds()}catch(e){AC=null}return AC}
+// recorded sound effects (Greyson's own noises live in /sounds)
+const BUF={};function loadSounds(){[['hit','sounds/hit.mp3']].forEach(([k,u])=>{fetch(u).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>BUF[k]=buf).catch(()=>{})})}
+function playBuf(k,v=1){if(!AC||!BUF[k])return false;try{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=BUF[k];g.gain.value=v;s.connect(g).connect(sfx);s.start();return true}catch(e){return false}}
 function osc(f0,f1,d,type='square',v=.25,dl=0,dest){if(!audio())return;try{const t=AC.currentTime+dl,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(dest||sfx);o.start(t);o.stop(t+d+.02)}catch(e){}}
 function noise(d,f0,f1,v=.35,type='bandpass',t0,dest){if(!audio())return;try{if(!nb){nb=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const t=t0||AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb;f.type=type;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(dest||sfx);s.start(t);s.stop(t+d)}catch(e){}}
 const SFX={jump:()=>osc(260,620,.18,'triangle',.3),big:()=>osc(300,900,.28,'triangle',.25),land:()=>noise(.08,600,200,.25,'lowpass'),
@@ -161,8 +172,8 @@ const HOST_BOB=['Here comes BOB!','Bob wants a cuddle! Hold to jump HIGH!','It i
 function press(){audio();if(state!=='run')return;hold=true;if(hero.ground){hero.vy=-760;hero.ground=false;holdT=0;hero.holding=true;SFX.jump();hero.squash=-.25;for(let i=0;i<6;i++)fx.push({x:PX+rnd(-14,14),y:GROUND,vx:rnd(-80,80),vy:rnd(-90,-20),life:.35,col:'rgba(255,255,255,.6)',r:4})}}
 function release(){hold=false;hero.holding=false}
 let ducking=false;function duckOn(){audio();ducking=true;if(state==='run'&&!hero.ground&&hero.vy<900){hero.vy=Math.max(hero.vy,900);hero.holding=false;SFX.dive()}}function duckOff(){ducking=false}
-addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();if(!e.repeat)press()}if(e.code==='ArrowDown'||e.code==='KeyS'){e.preventDefault();if(!e.repeat)duckOn()}if(e.code==='KeyP'||e.code==='Escape')togglePause()});
-addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')release();if(e.code==='ArrowDown'||e.code==='KeyS')duckOff()});
+addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();if(!e.repeat)press()}if(e.code==='ArrowDown'||e.code==='KeyS'){e.preventDefault();if(!e.repeat)duckOn()}if(e.code==='KeyP'||e.code==='Escape')togglePause()});
+addEventListener('keyup',e=>{if(e.target&&e.target.tagName==='INPUT')return;if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')release();if(e.code==='ArrowDown'||e.code==='KeyS')duckOff()});
 const db=$('#duck');db.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();db.classList.add('down');try{db.setPointerCapture(e.pointerId)}catch(_){}duckOn()});
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>db.addEventListener(ev,()=>{db.classList.remove('down');duckOff()}));
 const jb=$('#jump');jb.addEventListener('pointerdown',e=>{e.preventDefault();jb.classList.add('down');try{jb.setPointerCapture(e.pointerId)}catch(_){}press()});
@@ -232,7 +243,7 @@ function gore(x,y,col,big=1,kind){const red=ANIMAL[kind]?1:0;SFX.gore();
  for(let i=0;i<20*big;i++)fx.push({x,y,vx:rnd(-340,340),vy:rnd(-520,-60),life:rnd(.5,1),col:red&&i%3?'#e0283f':col,r:rnd(2,4.5),bounce:1,ground:1});
  for(let i=0;i<2;i++)fx.push({x,y:y-6,vx:rnd(-220,220),vy:rnd(-520,-300),life:2.6,col:'#fff',r:6,eye:1,rot:rnd(0,6),vr:rnd(-10,10),bounce:1,ground:1});
  splats.push({x,col:red?'#c8203a':col,w:rnd(46,70)*big,life:7,seed:Math.random()*99})}
-function hurt(o){o.hit=true;if(god){hits++;(window.__hk=window.__hk||{})[o.kind]=(window.__hk[o.kind]||0)+1;return}hearts--;hero.inv=1.3;hero.hit=.5;hero.vy=Math.min(hero.vy,-300);hero.ground=false;shake=12;flash=1;flashCol=o.kind==='bob'?'120,60,200':'255,80,80';combo=0;SFX.splat();SFX.aww();host(any(HOST_HIT));if(chase&&!chase.end)chase.gap-=70;
+function hurt(o){o.hit=true;if(god){hits++;(window.__hk=window.__hk||{})[o.kind]=(window.__hk[o.kind]||0)+1;return}hearts--;hero.inv=1.3;hero.hit=.5;hero.vy=Math.min(hero.vy,-300);hero.ground=false;shake=12;flash=1;flashCol=o.kind==='bob'?'120,60,200':'255,80,80';combo=0;SFX.splat();if(!playBuf('hit',1.8))SFX.aww();host(any(HOST_HIT));if(chase&&!chase.end)chase.gap-=70;
  for(let i=0;i<26;i++)fx.push({x:PX,y:hero.y-50,vx:rnd(-260,260),vy:rnd(-380,-60),life:rnd(.6,1.1),col:i%3?GOO[o.kind]||'#6bd94a':'#e0283f',r:rnd(3,8),bounce:1,ground:1});
  for(let i=0;i<7;i++)screenSplats.push({x:rnd(40,W-40),y:rnd(40,H-60),r:rnd(30,70),col:ANIMAL[o.kind]&&i%2?'#c8203a':GOO[o.kind]||'#6bd94a',life:1.4,seed:Math.random()*99});
  if(hearts<=0)gameOver()}
@@ -292,18 +303,33 @@ function endLevel(){const bonus=1000*(lvl+1);bank+=roundCash+bonus;$('#jump').cl
  if(lvl===LEVELS.length-1){win();return}state='between';const nx=LEVELS[lvl+1];
  showCard(`<h2>${L().name} cleared!</h2><p>Monsters and hot dogs: <b>${money(roundCash)}</b> + stop bonus <b>${money(bonus)}</b> · done in ${Math.round(lvlT)} seconds</p><p style="font-size:1.3em;color:#ffd23f">Bank: ${money(bank)}</p><p>Next stop: <b>${nx.name}</b>, with ${nx.blurb}.</p><div class="row"><button class="btn" id="bNext">Let's go!</button></div>`);
  $('#bNext').onclick=()=>startLevel(lvl+1)}
+// ---------- scoreboard (kept on this device) ----------
+let SC=[];try{SC=JSON.parse(localStorage.getItem('jj_scores')||'[]');if(!Array.isArray(SC))SC=[]}catch(e){SC=[]}
+let runId=0,lastName='';try{lastName=localStorage.getItem('jj_name')||''}catch(e){}
+const esc=v=>String(v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+function qualifies(v){const mine=SC.find(e=>e.run===runId);if(mine)return v>mine.s;return v>0&&(SC.length<10||v>SC[SC.length-1].s)}
+function boardHTML(hl){if(!SC.length)return '<p>No scores yet. Go and win some money!</p>';return `<table class="board">${SC.map((e,i)=>`<tr class="${hl&&e.run===hl?'me':''}"><td>${i+1}</td><td>${esc(e.n)}</td><td>${money(e.s)}</td><td>${esc(e.stop)}</td></tr>`).join('')}</table>`}
+function askName(v,stop,next){showCard(`<h2>High score!</h2><p style="font-size:1.4em;color:#ffd23f">${money(v)}</p><p>Who's playing?</p><input id="nm" maxlength="12" value="${esc(lastName)}" placeholder="Your name" autocomplete="off" aria-label="Your name"><div class="row"><button class="btn" id="bSave">Save score</button><button class="btn alt" id="bSkip">Skip</button></div>`);
+ const inp=$('#nm');setTimeout(()=>{try{inp.focus();inp.select()}catch(_){}},60);
+ const save=()=>{const n=(inp.value.trim()||'Player').slice(0,12);lastName=n;try{localStorage.setItem('jj_name',n)}catch(_){}SC=SC.filter(e=>e.run!==runId);SC.push({n,s:Math.round(v),stop,run:runId,d:Date.now()});SC.sort((a,b)=>b.s-a.s);SC=SC.slice(0,10);try{localStorage.setItem('jj_scores',JSON.stringify(SC))}catch(_){}SFX.ding();showBoard(runId,next)};
+ $('#bSave').onclick=save;inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')save()};$('#bSkip').onclick=()=>next()}
+function showBoard(hl,next){showCard(`<h2>Scoreboard</h2>${boardHTML(hl)}<div class="row"><button class="btn" id="bBack">${next?'Carry on':'Back'}</button>${SC.length&&!next?'<button class="btn alt sm" id="bClear">Clear scores</button>':''}</div>`);
+ $('#bBack').onclick=()=>next?next():title();const cl=$('#bClear');if(cl)cl.onclick=()=>{if(cl.dataset.sure){SC=[];try{localStorage.removeItem('jj_scores')}catch(_){}showBoard(0)}else{cl.dataset.sure=1;cl.textContent='Sure? Tap again'}}}
 function gameOver(){state='over';$('#jump').classList.remove('on');$('#duck').classList.remove('on');SFX.aww();say('Oh no!',.95);bank+=roundCash*.5;roundCash=0;
- showCard(`<h2>Out of hearts!</h2><p>The monsters got you at <b>${L().name}</b>, with ${got} of ${L().goal} hot dogs. You keep half of the money from this stop.</p><p style="font-size:1.3em;color:#ffd23f">Bank: ${money(bank)}</p><div class="row"><button class="btn" id="bRetry">Try ${L().name} again</button><button class="btn alt" id="bTitle">New show</button></div>`);
- $('#bRetry').onclick=()=>startLevel(lvl);$('#bTitle').onclick=title}
+ showOver()}
+function showOver(){const q=qualifies(bank);
+ showCard(`<h2>Out of hearts!</h2><p>The monsters got you at <b>${L().name}</b>, with ${got} of ${L().goal} hot dogs. You keep half of the money from this stop.</p><p style="font-size:1.3em;color:#ffd23f">Bank: ${money(bank)}</p><div class="row">${q?'<button class="btn" id="bScore">Save high score</button>':''}<button class="btn${q?' alt':''}" id="bRetry">Try ${L().name} again</button><button class="btn alt" id="bTitle">New show</button></div>`);
+ if(q)$('#bScore').onclick=()=>askName(bank,'Reached '+L().name,showOver);$('#bRetry').onclick=()=>startLevel(lvl);$('#bTitle').onclick=title}
 function win(){state='win';winT=0;bank+=JACKPOT;if(bank>best){best=bank;try{localStorage.setItem('jj_best',best)}catch(e){}}
  say("We have a winner! One million pounds!",1.05,1.05);SFX.fanfare();setTimeout(()=>SFX.cheer(.4),400);setTimeout(()=>SFX.woof(),1200);
- setTimeout(()=>{showCard(`<h1>WINNER!</h1><p style="font-size:1.5em;color:#ffd23f">${money(bank)}</p><p>Six stops, hundreds of monsters, a mountain of hot dogs. The jackpot is his! A cosy new home for him and his big fluffy dog.</p><div class="row"><button class="btn" id="bAgain">Play again</button></div><p style="opacity:.7;font-size:14px">Game idea and characters by Greyson.</p>`);$('#bAgain').onclick=title},2600)}
+ setTimeout(()=>{if(qualifies(bank))askName(bank,'Won the show!',showWin);else showWin()},2600)}
+function showWin(){{showCard(`<h1>WINNER!</h1><p style="font-size:1.5em;color:#ffd23f">${money(bank)}</p><p>Six stops, hundreds of monsters, a mountain of hot dogs. The jackpot is his! A cosy new home for him and his big fluffy dog.</p><div class="row"><button class="btn" id="bAgain">Play again</button><button class="btn alt" id="bBoard">Scoreboard</button></div><p style="opacity:.7;font-size:14px">Game idea and characters by Greyson.</p>`);$('#bAgain').onclick=title;$('#bBoard').onclick=()=>showBoard(runId,showWin)}}
 function showCard(html){$('#card').innerHTML=html;$('#ui').classList.add('on')}
 function hideUI(){$('#ui').classList.remove('on')}
-function title(){state='title';bank=0;lvl=0;obs=[];items=[];chase=null;finishX=null;resetHero();$('#jump').classList.remove('on');$('#duck').classList.remove('on');
+function title(){state='title';bank=0;lvl=0;obs=[];items=[];fx=[];splats=[];screenSplats=[];chase=null;finishX=null;resetHero();$('#jump').classList.remove('on');$('#duck').classList.remove('on');
  const stops=unlocked>1?`<p style="opacity:.85">Or jump straight to a stop you've reached:</p><div class="row">${LEVELS.slice(0,unlocked).map((l,i)=>`<button class="btn alt sm" data-l="${i}">${i+1}. ${l.name}</button>`).join('')}</div>`:'';
- showCard(`<h1>Jumpy<br>Jumpy</h1><p>Big beard, ripped clothes, best dog in the world. Tonight the show goes on tour: <b>six wild places</b>, loads of monsters, and <b style="color:#ffd23f">one million pounds</b>.</p><p><b>Tap</b> to hop, <b>hold</b> to jump higher, <b>duck</b> under low stuff. Grab <b>hot dogs</b> to bring the flag closer. Land on monsters to <b>squash</b> them (not the spiky ones!). And run from <b>Bob</b>!</p><div class="row"><button class="btn" id="bGo">Start the show</button><button class="btn alt" id="bMus">${musicOn?'Music on':'Music off'}</button><button class="btn alt" id="bVoice">${voiceOn?'Voice on':'Voice off'}</button></div>${stops}${best?`<p style="opacity:.75">Best winnings: ${money(best)}</p>`:''}`);
- $('#bGo').onclick=()=>{audio();bank=0;startLevel(0)};document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{audio();bank=0;startLevel(+b.dataset.l)});
+ showCard(`<h1>Jumpy<br>Jumpy</h1><p>Big beard, ripped clothes, best dog in the world. Tonight the show goes on tour: <b>six wild places</b>, loads of monsters, and <b style="color:#ffd23f">one million pounds</b>.</p><p><b>Tap</b> to hop, <b>hold</b> to jump higher, <b>duck</b> under low stuff. Grab <b>hot dogs</b> to bring the flag closer. Land on monsters to <b>squash</b> them (not the spiky ones!). And run from <b>Bob</b>!</p><div class="row"><button class="btn" id="bGo">Start the show</button><button class="btn alt" id="bMus">${musicOn?'Music on':'Music off'}</button><button class="btn alt" id="bVoice">${voiceOn?'Voice on':'Voice off'}</button><button class="btn alt" id="bBoard">Scoreboard</button></div>${stops}${SC.length?`<p style="opacity:.8">Top score: <b>${esc(SC[0].n)}</b>, ${money(SC[0].s)}</p>`:best?`<p style="opacity:.75">Best winnings: ${money(best)}</p>`:''}`);
+ $('#bGo').onclick=()=>{audio();bank=0;runId=Date.now();startLevel(0)};document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{audio();bank=0;runId=Date.now();startLevel(+b.dataset.l)});$('#bBoard').onclick=()=>showBoard(0,null);
  $('#bMus').onclick=e=>{musicOn=!musicOn;try{localStorage.setItem('jj_music',musicOn?'1':'0')}catch(_){}audio();if(mus)mus.gain.value=musicOn?.14:0;e.target.textContent=musicOn?'Music on':'Music off'};
  $('#bVoice').onclick=e=>{voiceOn=!voiceOn;try{localStorage.setItem('jj_voice',voiceOn?'1':'0');speechSynthesis.cancel()}catch(_){}e.target.textContent=voiceOn?'Voice on':'Voice off'}}
 // ---------- drawing helpers ----------
@@ -1000,7 +1026,7 @@ function checkRot(){$('#rot').classList.toggle('on',touch&&innerHeight>innerWidt
 $('#rotOk').onclick=()=>{rotOk=true;checkRot()};
 if(!touch){$('#jump').style.visibility='hidden';$('#duck').style.visibility='hidden'}
 window.__jj={get state(){return state},get hero(){return hero},get obs(){return obs},get items(){return items},get got(){return got},get lvl(){return lvl},get lvlT(){return lvlT},get chase(){return chase},get hits(){return hits},set god(v){god=v},
- startLevel,press,release,get bank(){return bank},get dist(){return dist},finish:()=>{got=L().goal-1;collect({type:'dog',x:0,y:0})},spawn:(k,x)=>mk(k,x||W+90),set nextSpawn(v){nextSpawn=v},chaseNow:startChase,setCam:v=>{camX=v},tick:(n,bot)=>{for(let i=0;i<n;i++){if(bot)bot();update(1/60);if(state!=='run')break}render()}};
+ get sounds(){return Object.keys(BUF)},startLevel,press,release,get bank(){return bank},get dist(){return dist},finish:()=>{got=L().goal-1;collect({type:'dog',x:0,y:0})},spawn:(k,x)=>mk(k,x||W+90),set nextSpawn(v){nextSpawn=v},chaseNow:startChase,setCam:v=>{camX=v},tick:(n,bot)=>{for(let i=0;i<n;i++){if(bot)bot();update(1/60);if(state!=='run')break}render()}};
 fit();title();requestAnimationFrame(frame);
 }
 </script>
