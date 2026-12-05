@@ -8,6 +8,7 @@ A man with a big beard and ripped clothes enters the TV game show **Jumpy Jumpy*
 - Grab **hot dogs** to pull the finish flag closer. Golden hot dogs count as three
 - Land on a monster's head to **squash** it, and chain stomps for bonus money. Spiky ones (hedgehogs, bees, ghosts, barbed wire, shells) can't be squashed
 - **Golden scissors** appear once on every stop. Grab them for a makeover: from sleeping rough, to a fresh trim, smart casual, suited, big shot, and finally a top-hatted high roller. The dog gets cleaned up and dressed up too. The more money in the bank, the more bling (gold chain, medallion, sparkles)
+- Grabbing the scissors makes a huge rainbow unicorn fly out of his bum. Reaching the end of a stop sets off a hot dog cannon, a wink, a fart, and a cool strut off screen
 - **Bob chases you** partway through each stop. Grab hot dogs to get away from him
 - Nine stops, each with its own monsters:
   1. **City Streets**: pigeons, rats, hopping bins, a runaway taxi
