@@ -19,7 +19,7 @@ A man with a big beard and ripped clothes enters the TV game show **Jumpy Jumpy*
   7. **Snowy Mountain**: evil snowmen, sliding penguins, giant snowballs, icicles, a yeti
   8. **Army Base**: tanks firing shells, alien paratroopers, barbed wire
   9. **Bob's Spaceship**: robots, laser turrets, drones, baby Bobs, and Bob himself
-- Squashed monsters splat (cartoon goo, flying eyeballs). The voice only announces the winner (it can be turned off on the title screen), and the host bar only shows tips for new monsters and Bob
+- Squashed monsters' heads explode into spinning pieces, with cartoon goo and flying eyeballs. The voice only announces the winner (it can be turned off on the title screen), and the host bar only shows tips for new monsters and Bob
 - Two original synth themes: a heavy metal one (also Bob's chase theme) and a party EDM one with a build-up and drop. Each stop uses one of them
 - A scoreboard keeps the top 10 scores on the device you play on
 - Recorded sound effects live in `sounds/` (`hit.mp3` plays when he gets hit)
