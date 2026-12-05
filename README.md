@@ -8,7 +8,8 @@ A man with a big beard and ripped clothes enters the TV game show **Jumpy Jumpy*
 - Grab **hot dogs** to pull the finish flag closer. Golden hot dogs count as three
 - Land on a monster's head to **squash** it, and chain stomps for bonus money. Spiky ones (hedgehogs, bees, ghosts, barbed wire, shells) can't be squashed
 - **Golden scissors** appear once on every stop. Grab them for a makeover: from sleeping rough, to a fresh trim, smart casual, suited, big shot, and finally a top-hatted high roller. The dog gets cleaned up and dressed up too. The more money in the bank, the more bling (gold chain, medallion, sparkles)
-- Grabbing the scissors makes a huge rainbow unicorn fly out of his bum. Reaching the end of a stop sets off a hot dog cannon, a wink, a fart, and a cool strut off screen
+- Grabbing the scissors makes a huge rainbow unicorn fly out of his bum. Reaching the end of a stop plays one of two routines in turn: a hot dog cannon, wink, fart and cool strut, or being violently sick and passing out
+- Beating the show: a mansion, a supercar and a fancy lady, while the dog gets a gold collar, a velvet bed and a poodle girlfriend
 - **Bob chases you** partway through each stop. Grab hot dogs to get away from him
 - Nine stops, each with its own monsters:
   1. **City Streets**: pigeons, rats, hopping bins, a runaway taxi
@@ -22,8 +23,9 @@ A man with a big beard and ripped clothes enters the TV game show **Jumpy Jumpy*
   9. **Bob's Spaceship**: robots, laser turrets, drones, baby Bobs, and Bob himself
 - Squashed monsters' heads explode into spinning pieces, with cartoon goo and flying eyeballs. The voice only announces the winner (it can be turned off on the title screen), and the host bar only shows tips for new monsters and Bob
 - Two original synth themes: a heavy metal one (also Bob's chase theme) and a party EDM one with a build-up and drop. Each stop uses one of them
-- A scoreboard keeps the top 10 scores on the device you play on
-- Recorded sound effects live in `sounds/` (`hit.mp3` plays when he gets hit)
+- A shared online scoreboard (Everyone) plus a per-device board (This device)
+- Recorded sound effects live in `public/sounds/` (`hit.mp3` plays when he gets hit)
 - Each stop takes about a minute. Stops you've reached can be picked from the title screen
 
-Plain HTML and JavaScript, no build step. Open `index.html` to play.
+The game is plain HTML and JavaScript in `public/` (open `public/index.html` to play offline).
+It's deployed as the Cloudflare Worker `greysonetestgame` (`wrangler.jsonc`): the Worker in `worker/index.js` serves the game and a small shared scoreboard at `/api/scores`, stored in a SQLite-backed Durable Object, so there's nothing to set up in the dashboard.
