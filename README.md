@@ -2,19 +2,23 @@
 
 A game-show runner made up by Greyson.
 
-A man with a big beard and ripped clothes enters the TV game show **Jumpy Jumpy** with his big fluffy dog (who has a bit of dirt in his ear). The show goes on tour, and to win the one million pound jackpot he has to get through six places full of monsters, plus slimy green aliens and **Bob**, a wobbly black gooey monster with clawy ears and creepy hands.
+A man with a big beard and ripped clothes enters the TV game show **Jumpy Jumpy** with his big fluffy dog (who has a bit of dirt in his ear). The show goes on tour, and to win the one million pound jackpot he has to get through nine places full of monsters, plus slimy green aliens and **Bob**, a wobbly black gooey monster with clawy ears and creepy hands.
 
 - **Tap** to hop, **hold** to jump higher, **duck** (button bottom-left, or the down arrow) to get under low signs, branches and banners. Duck in mid-air to drop fast
 - Grab **hot dogs** to pull the finish flag closer. Golden hot dogs count as three
 - Land on a monster's head to **squash** it, and chain stomps for bonus money. Spiky ones (hedgehogs, bees, ghosts, barbed wire, shells) can't be squashed
+- **Golden scissors** appear once on every stop. Grab them for a makeover: from sleeping rough, to a fresh trim, smart casual, suited, big shot, and finally a top-hatted high roller. The dog gets cleaned up and dressed up too. The more money in the bank, the more bling (gold chain, medallion, sparkles)
 - **Bob chases you** partway through each stop. Grab hot dogs to get away from him
-- Six stops, each with its own monsters:
+- Nine stops, each with its own monsters:
   1. **City Streets**: pigeons, rats, hopping bins, a runaway taxi
   2. **Wild Woods**: jumping frogs, hedgehogs, bees, a grizzly bear, falling acorns
   3. **Sunny Beach**: crabs, dive-bombing seagulls, beach balls, flying fish, sandcastles
   4. **Spooky Museum**: mummies, a T-rex skeleton, ghosts, lasers
   5. **Mega Mall**: runaway trolleys, moving mannequins, a mall cop, bouncy balls
-  6. **Army Base**: tanks firing shells, alien paratroopers, barbed wire, Bob
+  6. **Fun Fair**: clowns, bumper cars, hook-a-duck ducks, balloons, a candy floss monster
+  7. **Snowy Mountain**: evil snowmen, sliding penguins, giant snowballs, icicles, a yeti
+  8. **Army Base**: tanks firing shells, alien paratroopers, barbed wire
+  9. **Bob's Spaceship**: robots, laser turrets, drones, baby Bobs, and Bob himself
 - Squashed monsters splat (cartoon goo, flying eyeballs). The voice only announces the winner (it can be turned off on the title screen), and the host bar only shows tips for new monsters and Bob
 - A scoreboard keeps the top 10 scores on the device you play on
 - Recorded sound effects live in `sounds/` (`hit.mp3` plays when he gets hit)
