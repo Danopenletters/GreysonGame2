@@ -2,10 +2,19 @@
 
 A game-show runner made up by Greyson.
 
-A man with a big beard and ripped clothes enters the TV game show **Jumpy Jumpy** with his big fluffy dog (who has a bit of dirt in his ear). To win the one million pound jackpot, he has to jump over slimy green aliens: small ones, medium ones, double ones, and **Bob**, a wobbly black gooey monster with clawy ears and creepy hands who tries to grab you.
+A man with a big beard and ripped clothes enters the TV game show **Jumpy Jumpy** with his big fluffy dog (who has a bit of dirt in his ear). The show goes on tour, and to win the one million pound jackpot he has to get through six places full of monsters, plus slimy green aliens and **Bob**, a wobbly black gooey monster with clawy ears and creepy hands.
 
 - **Tap** to hop, **hold** to jump higher
-- Three rounds of about 5 minutes each: Small Fry, Double Trouble and Bob's Gooey Finale. They get faster as they go, and floating hearts give you an extra life
-- Win the jackpot and he gets a new home for him and his dog
+- Grab **hot dogs** to pull the finish flag closer. Golden hot dogs count as three
+- Land on a monster's head to **squash** it, and chain stomps for bonus money. Spiky ones (hedgehogs, bees, ghosts, barbed wire, shells) can't be squashed
+- **Bob chases you** partway through each stop. Grab hot dogs to get away from him
+- Six stops, each with its own monsters:
+  1. **City Streets**: pigeons, rats, hopping bins, a runaway taxi
+  2. **Wild Woods**: jumping frogs, hedgehogs, bees, a grizzly bear, falling acorns
+  3. **Sunny Beach**: crabs, dive-bombing seagulls, beach balls, flying fish, sandcastles
+  4. **Spooky Museum**: mummies, a T-rex skeleton, ghosts, lasers
+  5. **Mega Mall**: runaway trolleys, moving mannequins, a mall cop, bouncy balls
+  6. **Army Base**: tanks firing shells, alien paratroopers, barbed wire, Bob
+- Each stop takes about a minute. Stops you've reached can be picked from the title screen
 
 Plain HTML and JavaScript, no build step. Open `index.html` to play.
