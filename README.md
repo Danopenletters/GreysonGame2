@@ -2,12 +2,12 @@
 
 A game-show runner made up by Greyson.
 
-A man with a big beard and ripped clothes enters the TV game show **Jumpy Jumpy** with his big fluffy dog (who has a bit of dirt in his ear). The show goes on tour, and to win the one million pound jackpot he has to get through nine places full of monsters, plus slimy green aliens and **Bob**, a wobbly black gooey monster with clawy ears and creepy hands.
+A man with a big beard and ripped clothes enters the TV game show **Jumpy Jumpy** with his big fluffy dog (who has a bit of dirt in his ear). The show goes on tour, and to win the one million pound jackpot he has to get through twelve places full of monsters, plus slimy green aliens and **Bob**, a wobbly black gooey monster with clawy ears and creepy hands.
 
 - **Tap** to hop, **hold** to jump higher, **duck** (button bottom-left, or the down arrow) to get under low signs, branches and banners. Duck in mid-air to drop fast
 - Grab **hot dogs** to pull the finish flag closer. Golden hot dogs count as three
 - Land on a monster's head to **squash** it, and chain stomps for bonus money. Spiky ones (hedgehogs, bees, ghosts, barbed wire, shells) can't be squashed
-- **Golden scissors** appear once on every stop. Grab them for a makeover: from sleeping rough, to a fresh trim, smart casual, suited, big shot, a top-hatted high roller, a hairy-chested beach hunk, a movie star, and finally King of the World with a crown and cape. The dog gets cleaned up and dressed up too. The more money in the bank, the more bling (gold chain, medallion, sparkles)
+- **Golden scissors** appear once on every stop. Grab them for a makeover: from sleeping rough, to a fresh trim, smart casual, suited, big shot, a top-hatted high roller, a hairy-chested beach hunk, a movie star, King of the World, a cowboy, a rock star, a superhero, an astronaut, a knight in armour, and finally the Diamond Emperor. From stop 7 on there are two pairs of scissors per stop. The dog gets cleaned up and dressed up too. The more money in the bank, the more bling (gold chain, medallion, sparkles)
 - Grabbing the scissors makes a huge rainbow unicorn fly out of his bum. Reaching the end of a stop plays one of three routines in turn: a hot dog cannon, wink, fart and cool strut; being violently sick and passing out (then the dog eats it); or a heel click, headspin and POW
 - Beating the show: a mansion, a supercar and a fancy lady, while the dog gets a gold collar, a velvet bed and a poodle girlfriend
 - **Bob chases you** partway through each stop. Grab hot dogs to get away from him
@@ -24,11 +24,13 @@ A man with a big beard and ripped clothes enters the TV game show **Jumpy Jumpy*
   10. **Candy Land**: gummy bears, lollipop soldiers, jellies, gingerbread men
   11. **Army Base**: tanks firing shells, alien paratroopers, barbed wire
   12. **Bob's Spaceship**: robots, laser turrets, drones, baby Bobs, and Bob himself
-- Squashed monsters' heads explode into spinning pieces, with cartoon goo and flying eyeballs. The voice only announces the winner (it can be turned off on the title screen), and the host bar only shows tips for new monsters and Bob
-- Two original synth themes: a heavy metal one (also Bob's chase theme) and a party EDM one with a build-up and drop. Each stop uses one of them
+- Squashed monsters' heads explode into spinning pieces, with cartoon goo and flying eyeballs. The voice only announces the winner (it can be turned off in Settings), and the host bar only shows tips for new monsters and Bob
+- Seven original synth themes: Beard Metal (also Bob's chase theme), Hot Dog Drop (EDM), Surf Bum (surf rock), 8-Bit Bounce (chiptune), Hot Dog Disco, Jungle Rush (drum and bass) and Big Top Bounce (circus oompah). Each stop has its own, or pick one or shuffle in Settings. The music is pre-rendered into seamless loops when the game loads, so it doesn't crackle or break up during long sessions
 - A shared online scoreboard (Everyone) plus a per-device board (This device)
 - Recorded sound effects live in `public/sounds/` (`hit.mp3` plays when he gets hit)
-- Each stop takes about a minute. Stops you've reached can be picked from the title screen
+- Each stop takes about a minute. Stops you've reached can be picked from **Stops** on the title screen
+- **Settings** (title screen, or the pause button in a stop): music on/off and volume, soundtrack, sound effects volume, host voice, screen shake, and Full or Fast graphics. Fast turns off the lighting and blur effects for older phones; the game also switches to Fast by itself if it's running slowly and you haven't picked
+- Graphics: hazy depth on far scenery, soft-focus backgrounds, per-place lighting and colour, sun rays, weather and particles (leaves, snow, confetti, embers, sprinkles, warp streaks), a blurred foreground layer, running and landing dust, and a glassy HUD
 
 The game is plain HTML and JavaScript in `public/` (open `public/index.html` to play offline).
 It's deployed as the Cloudflare Worker `greysonetestgame` (`wrangler.jsonc`): the Worker in `worker/index.js` serves the game and a small shared scoreboard at `/api/scores`, stored in a SQLite-backed Durable Object, so there's nothing to set up in the dashboard.
